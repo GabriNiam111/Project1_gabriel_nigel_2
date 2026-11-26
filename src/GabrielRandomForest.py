@@ -1,98 +1,219 @@
+import json
+import os
+import sqlite3
+import joblib
+import matplotlib.pyplot as plt
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import classification_report, roc_auc_score, confusion_matrix
+from sklearn.metrics import (
+    classification_report, 
+    roc_auc_score, 
+    confusion_matrix, 
+    recall_score,
+    f1_score,
+    precision_score 
+)
+
+from sklearn.model_selection import train_test_split
+
+from maindatacleaner import (
+    CONFIG as CLEANER_CONFIG,
+    clean_data,
+    engineer_features,
+    ingest_data,
+    verify_cleaned_data
+)
 
 # =====================================================================
 # CONFIGURATION & HYPERPARAMETERS (Versatility tweaks can be easily made here)
 # =====================================================================
 CONFIG = {
+    **CLEANER_CONFIG,
+    "source_type": "csv",  # "csv" or "sqlite"
+    "sqlite_db_path": "data/ProjectData/machine_readings.db",
+    "sqlite_table": "machine_readings",
     "data_path": "data/ProjectData/proj_machine_readings_cleaned.csv",
     "target_column": "maintenance_required",
     "test_size": 0.2,            # Proportion of data used for testing (e.g., 0.2 = 20%)
     "n_estimators": 150,         # Number of trees in the forest
     "max_depth": 12,             # Maximum depth of each tree (None for unlimited)
-    "random_state": 42           # Ensures reproducibility
+    "random_state": 42,           # Ensures reproducibility
+    "min_samples_split": 2,
+    "min_samples_leaf": 1,
+    "class_weight": "balanced",
+    "use_feature_engineering": True,
+    "save_model_dir": "saved_model",
+    "model_filename": "random_forest_model.joblib",
+    "output_plot_path": "data/feature_importances.png",
+    "top_n_features": 15,
 }
 
-def run_pipeline(config):
-    print("1. Loading dataset...")
-    try:
-        df = pd.read_csv(config["data_path"])
-    except FileNotFoundError:
-        print(f"Error: Could not find file at '{config['data_path']}'. Please check your data folder path.")
+def load_raw_dataset(cfg: dict) -> pd.DataFrame:
+    """Load data from CSV or SQLite based on configuration."""
+    source_type = cfg.get("source_type", "csv").lower()
+    if source_type == "sqlite":
+        db_path = cfg["sqlite_db_path"]
+        table_name = cfg["sqlite_table"]
+        if not os.path.exists(db_path):
+            raise FileNotFoundError(f"SQLite database not found at '{db_path}'.")
+        with sqlite3.connect(db_path) as conn:
+            return pd.read_sql_query(f"SELECT * FROM {table_name}", conn)
+    return ingest_data(cfg["data_path"])
+
+def prepare_features_and_target(df: pd.DataFrame, target_column: str):
+    """Split dataframe into numeric/encoded feature matrix X and integer target y."""
+    if target_column not in df.columns:
+        raise ValueError(f"Target column '{target_column}' missing from dataset.")
+
+    y = df[target_column].astype(int)
+    X = df.drop(columns=[target_column]).copy()
+
+    # One-hot encode low-cardinality object/category columns (e.g., failure_type)
+    obj_cols = X.select_dtypes(include=["object", "category", "string"]).columns.tolist()
+    if obj_cols:
+        X = pd.get_dummies(X, columns=obj_cols, drop_first=False, dtype=int)
+
+    # Keep numeric columns only and sanitize any infinite values
+    X = X.select_dtypes(include=[np.number]).replace([np.inf, -np.inf], np.nan)
+    X = X.fillna(0.0)
+    return X, y
+
+def train_and_evaluate(X: pd.DataFrame, y: pd.Series, cfg: dict):
+    """Train RandomForestClassifier with stratified split and return model + metrics."""
+    stratify_target = y if y.nunique() > 1 else None
+    X_train, X_test, y_train, y_test = train_test_split(
+        X,
+        y,
+        test_size=cfg.get("test_size", 0.2),
+        random_state=cfg.get("random_state", 42),
+        stratify=stratify_target,
+    )
+
+    model = RandomForestClassifier(
+        n_estimators=cfg.get("n_estimators", 150),
+        max_depth=cfg.get("max_depth", 12),
+        min_samples_split=cfg.get("min_samples_split", 2),
+        min_samples_leaf=cfg.get("min_samples_leaf", 1),
+        class_weight=cfg.get("class_weight", "balanced"),
+        random_state=cfg.get("random_state", 42),
+        n_jobs=-1,
+    )
+    model.fit(X_train, y_train)
+
+    y_pred = model.predict(X_test)
+    if len(model.classes_) == 2 and hasattr(model, "predict_proba"):
+        pos_idx = int(np.where(model.classes_ == 1)[0][0]) if 1 in model.classes_ else 1
+        y_proba = model.predict_proba(X_test)[:, pos_idx]
+        roc_auc = float(roc_auc_score(y_test, y_proba))
+    else:
+        roc_auc = None
+
+    metrics = {
+        "f1_score": float(f1_score(y_test, y_pred, zero_division=0)),
+        "precision": float(precision_score(y_test, y_pred, zero_division=0)),
+        "recall": float(recall_score(y_test, y_pred, zero_division=0)),
+        "roc_auc": roc_auc,
+        "confusion_matrix": confusion_matrix(y_test, y_pred).tolist(),
+        "classification_report": classification_report(y_test, y_pred, zero_division=0, output_dict=True),
+        "train_rows": int(len(X_train)),
+        "test_rows": int(len(X_test)),
+        "feature_count": int(X.shape[1]),
+    }
+
+    print(f"F1-Score:  {metrics['f1_score']:.4f}")
+    print(f"Precision: {metrics['precision']:.4f}")
+    print(f"Recall:    {metrics['recall']:.4f}")
+    if roc_auc is not None:
+        print(f"ROC-AUC:   {roc_auc:.4f}")
+    print("\nConfusion Matrix:\n", np.array(metrics["confusion_matrix"]))
+    print("\nClassification Report:\n", classification_report(y_test, y_pred, zero_division=0))
+
+    return model, metrics, list(X.columns)
+
+def save_feature_importance_plot(model: RandomForestClassifier, feature_names: list[str], cfg: dict):
+    """Save horizontal bar chart of top feature importances."""
+    plot_path = cfg.get("output_plot_path")
+    if not plot_path:
         return
 
-    print("2. Preprocessing and encoding features...")
-    # Drop timestamp if present (not a numeric predictor)
-    if 'timestamp' in df.columns:
-        df = df.drop(columns=['timestamp'])
-        
-    # Dynamically one-hot encode any categorical columns present (like machine_id, failure_type)
-    categorical_cols = [col for col in ['machine_id', 'failure_type'] if col in df.columns]
-    df_encoded = pd.get_dummies(df, columns=categorical_cols, drop_first=True)
-    
-    target = config["target_column"]
-    if target not in df_encoded.columns:
-        raise ValueError(f"Target column '{target}' not found in dataset columns: {list(df_encoded.columns)}")
-        
-    X = df_encoded.drop(columns=[target])
-    y = df_encoded[target]
-    
-    # Train-test split using config parameters
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, 
-        test_size=config["test_size"], 
-        random_state=config["random_state"], 
-        stratify=y
-    )
-    
-    # Feature scaling for continuous sensor data
-    scaler = StandardScaler()
-    X_train_scaled = scaler.fit_transform(X_train)
-    X_test_scaled = scaler.transform(X_test)
+    parent_dir = os.path.dirname(plot_path)
+    if parent_dir:
+        os.makedirs(parent_dir, exist_ok=True)
 
-    print(f"3. Training Random Forest Classifier (n_estimators={config['n_estimators']}, max_depth={config['max_depth']})...")
-    rf_model = RandomForestClassifier(
-        n_estimators=config["n_estimators"],
-        max_depth=config["max_depth"],
-        random_state=config["random_state"]
-    )
-    rf_model.fit(X_train_scaled, y_train)
+    importances = model.feature_importances_
+    top_n = min(int(cfg.get("top_n_features", 15)), len(feature_names))
+    indices = np.argsort(importances)[::-1][:top_n][::-1]
 
-    print("4. Evaluating model performance...")
-    y_pred = rf_model.predict(X_test_scaled)
-    y_prob = rf_model.predict_proba(X_test_scaled)[:, 1]
-    
-    print("\n--- Classification Report ---")
-    print(classification_report(y_test, y_pred))
-    print(f"ROC-AUC Score: {roc_auc_score(y_test, y_prob):.4f}")
-    
-    print("\n--- Confusion Matrix ---")
-    print(confusion_matrix(y_test, y_pred))
-
-    print("5. Extracting Feature Importances...")
-    importances = rf_model.feature_importances_
-    feature_importance_df = pd.DataFrame({
-        'Feature': X.columns,
-        'Importance': importances
-    }).sort_values(by='Importance', ascending=False)
-    
-    print("\nTop 10 Most Important Features contributing to Maintenance Required:")
-    print(feature_importance_df.head(10))
-    
-    # Save feature importance chart
-    plt.figure(figsize=(10, 6))
-    plt.barh(feature_importance_df['Feature'].head(10)[::-1], feature_importance_df['Importance'].head(10)[::-1])
-    plt.xlabel("Feature Importance Score")
-    plt.ylabel("Features")
-    plt.title(f"Top Sensor & Derived Features (n_estimators={config['n_estimators']})")
+    plt.figure(figsize=(9, 5))
+    plt.barh([feature_names[i] for i in indices], importances[indices])
+    plt.xlabel("Feature Importance")
+    plt.title("Top Random Forest Feature Importances")
     plt.tight_layout()
-    plt.savefig('data/feature_importances.png')
-    print("\nFeature importance plot successfully saved to 'data/feature_importances.png'")
+    plt.savefig(plot_path, dpi=150)
+    plt.close()
+    print(f"Saved feature importance plot to '{plot_path}'")
+
+def save_model_artifact(model: RandomForestClassifier, feature_names: list[str], metrics: dict, cfg: dict):
+    """Save trained model and training metadata into save_model_dir."""
+    save_dir = cfg.get("save_model_dir", "saved_model")
+    os.makedirs(save_dir, exist_ok=True)
+
+    model_path = os.path.join(save_dir, cfg.get("model_filename", "random_forest_model.joblib"))
+    joblib.dump(model, model_path)
+
+    metadata = {
+        "model_type": "RandomForestClassifier",
+        "target_column": cfg["target_column"],
+        "feature_names": feature_names,
+        "hyperparameters": {
+            "n_estimators": cfg.get("n_estimators"),
+            "max_depth": cfg.get("max_depth"),
+            "min_samples_split": cfg.get("min_samples_split"),
+            "min_samples_leaf": cfg.get("min_samples_leaf"),
+            "class_weight": cfg.get("class_weight"),
+            "random_state": cfg.get("random_state"),
+        },
+        "metrics": {
+            "f1_score": metrics["f1_score"],
+            "precision": metrics["precision"],
+            "recall": metrics["recall"],
+            "roc_auc": metrics["roc_auc"],
+            "train_rows": metrics["train_rows"],
+            "test_rows": metrics["test_rows"],
+            "feature_count": metrics["feature_count"],
+        },
+    }
+    meta_path = os.path.join(save_dir, "model_metadata.json")
+    with open(meta_path, "w", encoding="utf-8") as f:
+        json.dump(metadata, f, indent=2)
+
+    print(f"Saved model to '{model_path}' and metadata to '{meta_path}'")
+
 
 if __name__ == "__main__":
-    run_pipeline(CONFIG)
+    raw_df = load_raw_dataset(CONFIG)
+    cleaned_df = clean_data(raw_df, CONFIG["target_column"], config=CONFIG)
+    verify_cleaned_data(cleaned_df, CONFIG["target_column"])
+
+    featured_df = engineer_features(
+        cleaned_df,
+        enabled=CONFIG.get("use_feature_engineering", True),
+        fe_config=CONFIG.get("feature_engineering"),
+        group_col=CONFIG.get("group_column", "machine_id"),
+    )
+
+    cleaned_out = CONFIG.get("cleaned_output_path")
+    if cleaned_out:
+        out_dir = os.path.dirname(cleaned_out)
+        if out_dir:
+            os.makedirs(out_dir, exist_ok=True)
+        featured_df.to_csv(cleaned_out, index=False)
+
+    X, y = prepare_features_and_target(featured_df, CONFIG["target_column"])
+    model, metrics, feature_names = train_and_evaluate(X, y, CONFIG)
+    save_feature_importance_plot(model, feature_names, CONFIG)
+    save_model_artifact(model, feature_names, metrics, CONFIG)

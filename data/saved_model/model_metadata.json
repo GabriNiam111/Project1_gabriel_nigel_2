@@ -1,0 +1,43 @@
+{
+  "model_type": "RandomForestClassifier",
+  "target_column": "maintenance_required",
+  "feature_names": [
+    "machine_id",
+    "temperature",
+    "vibration",
+    "humidity",
+    "pressure",
+    "energy_consumption",
+    "machine_status",
+    "anomaly_flag",
+    "predicted_remaining_life",
+    "downtime_risk",
+    "temp_pressure_ratio",
+    "thermal_vibration_index",
+    "temp_diff_from_machine_mean",
+    "vib_diff_from_machine_mean",
+    "energy_per_vibration",
+    "failure_type_Electrical Fault",
+    "failure_type_Normal",
+    "failure_type_Overheating",
+    "failure_type_Pressure Drop",
+    "failure_type_Vibration Issue"
+  ],
+  "hyperparameters": {
+    "n_estimators": 150,
+    "max_depth": 12,
+    "min_samples_split": 2,
+    "min_samples_leaf": 1,
+    "class_weight": "balanced",
+    "random_state": 42
+  },
+  "metrics": {
+    "f1_score": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "roc_auc": 1.0,
+    "train_rows": 80000,
+    "test_rows": 20000,
+    "feature_count": 20
+  }
+}
