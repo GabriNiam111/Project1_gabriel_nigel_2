@@ -1,0 +1,106 @@
+{
+  "model_name": "hist_gradient_boosting",
+  "target_column": "maintenance_required",
+  "feature_names": [
+    "machine_id",
+    "temperature",
+    "vibration",
+    "humidity",
+    "pressure",
+    "energy_consumption",
+    "machine_status",
+    "anomaly_flag",
+    "predicted_remaining_life",
+    "downtime_risk",
+    "temp_pressure_ratio",
+    "thermal_vibration_index",
+    "temp_diff_from_machine_mean",
+    "vib_diff_from_machine_mean",
+    "energy_per_vibration",
+    "failure_type_Electrical Fault",
+    "failure_type_Normal",
+    "failure_type_Overheating",
+    "failure_type_Pressure Drop",
+    "failure_type_Vibration Issue"
+  ],
+  "hyperparameters": {
+    "learning_rate": 0.08,
+    "max_iter": 200,
+    "max_leaf_nodes": 31,
+    "max_depth": 10,
+    "min_samples_leaf": 20,
+    "class_weight": "balanced",
+    "random_state": 42
+  },
+  "metrics": {
+    "f1_score": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "roc_auc": 1.0,
+    "train_rows": 80000,
+    "test_rows": 20000,
+    "feature_count": 20
+  },
+  "top_features": [
+    {
+      "feature": "machine_status",
+      "importance": 0.412507005065822
+    },
+    {
+      "feature": "predicted_remaining_life",
+      "importance": 0.34992644305094533
+    },
+    {
+      "feature": "anomaly_flag",
+      "importance": 0.13386308742987266
+    },
+    {
+      "feature": "failure_type_Vibration Issue",
+      "importance": 0.0
+    },
+    {
+      "feature": "failure_type_Normal",
+      "importance": 0.0
+    },
+    {
+      "feature": "failure_type_Overheating",
+      "importance": 0.0
+    },
+    {
+      "feature": "failure_type_Pressure Drop",
+      "importance": 0.0
+    },
+    {
+      "feature": "failure_type_Electrical Fault",
+      "importance": 0.0
+    },
+    {
+      "feature": "temp_diff_from_machine_mean",
+      "importance": 0.0
+    },
+    {
+      "feature": "thermal_vibration_index",
+      "importance": 0.0
+    },
+    {
+      "feature": "vib_diff_from_machine_mean",
+      "importance": 0.0
+    },
+    {
+      "feature": "energy_per_vibration",
+      "importance": 0.0
+    },
+    {
+      "feature": "downtime_risk",
+      "importance": 0.0
+    },
+    {
+      "feature": "temp_pressure_ratio",
+      "importance": 0.0
+    },
+    {
+      "feature": "energy_consumption",
+      "importance": 0.0
+    }
+  ]
+}

@@ -1,3 +1,6 @@
+# =====================================================================
+# Random Forest Model configuration
+# =====================================================================
 import json
 import os
 import sqlite3
@@ -17,8 +20,6 @@ from sklearn.metrics import (
     f1_score,
     precision_score 
 )
-
-from sklearn.model_selection import train_test_split
 
 from maindatacleaner import (
     CONFIG as CLEANER_CONFIG,
