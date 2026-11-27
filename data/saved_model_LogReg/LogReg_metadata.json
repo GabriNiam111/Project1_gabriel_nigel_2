@@ -1,0 +1,118 @@
+{
+  "model_type": "LogisticRegression",
+  "target_column": "maintenance_required",
+  "feature_names": [
+    "machine_id",
+    "temperature",
+    "vibration",
+    "humidity",
+    "pressure",
+    "energy_consumption",
+    "machine_status",
+    "anomaly_flag",
+    "predicted_remaining_life",
+    "downtime_risk",
+    "temp_pressure_ratio",
+    "thermal_vibration_index",
+    "temp_diff_from_machine_mean",
+    "vib_diff_from_machine_mean",
+    "energy_per_vibration",
+    "failure_type_Electrical Fault",
+    "failure_type_Normal",
+    "failure_type_Overheating",
+    "failure_type_Pressure Drop",
+    "failure_type_Vibration Issue"
+  ],
+  "hyperparameters": {
+    "C": 1.0,
+    "max_iter": 1000,
+    "class_weight": "balanced",
+    "random_state": 42
+  },
+  "metrics": {
+    "f1_score": 0.9580743287924878,
+    "precision": 1.0,
+    "recall": 0.9195227215029195,
+    "roc_auc": 0.9905399538339796,
+    "train_rows": 80000,
+    "test_rows": 20000,
+    "feature_count": 20
+  },
+  "top_features": [
+    {
+      "feature": "machine_status",
+      "coefficient": 3.968842837388953,
+      "abs_importance": 3.968842837388953
+    },
+    {
+      "feature": "predicted_remaining_life",
+      "coefficient": -2.8508851248521783,
+      "abs_importance": 2.8508851248521783
+    },
+    {
+      "feature": "downtime_risk",
+      "coefficient": 2.56160560951048,
+      "abs_importance": 2.56160560951048
+    },
+    {
+      "feature": "anomaly_flag",
+      "coefficient": 2.5615122613613948,
+      "abs_importance": 2.5615122613613948
+    },
+    {
+      "feature": "failure_type_Normal",
+      "coefficient": -1.077986059665833,
+      "abs_importance": 1.077986059665833
+    },
+    {
+      "feature": "failure_type_Vibration Issue",
+      "coefficient": 0.6483475561211537,
+      "abs_importance": 0.6483475561211537
+    },
+    {
+      "feature": "failure_type_Overheating",
+      "coefficient": 0.5276530637211803,
+      "abs_importance": 0.5276530637211803
+    },
+    {
+      "feature": "failure_type_Pressure Drop",
+      "coefficient": 0.5114012600638164,
+      "abs_importance": 0.5114012600638164
+    },
+    {
+      "feature": "failure_type_Electrical Fault",
+      "coefficient": 0.364707748790567,
+      "abs_importance": 0.364707748790567
+    },
+    {
+      "feature": "vib_diff_from_machine_mean",
+      "coefficient": 0.07296400704099974,
+      "abs_importance": 0.07296400704099974
+    },
+    {
+      "feature": "pressure",
+      "coefficient": 0.06437771818045793,
+      "abs_importance": 0.06437771818045793
+    },
+    {
+      "feature": "temp_pressure_ratio",
+      "coefficient": 0.06254938825504436,
+      "abs_importance": 0.06254938825504436
+    },
+    {
+      "feature": "energy_per_vibration",
+      "coefficient": -0.04195682791322533,
+      "abs_importance": 0.04195682791322533
+    },
+    {
+      "feature": "vibration",
+      "coefficient": -0.03703010783802992,
+      "abs_importance": 0.03703010783802992
+    },
+    {
+      "feature": "humidity",
+      "coefficient": -0.03685985266005682,
+      "abs_importance": 0.03685985266005682
+    }
+  ]
+}
