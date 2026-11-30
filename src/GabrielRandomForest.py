@@ -9,7 +9,6 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import StandardScaler
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import (
     classification_report, 
@@ -187,7 +186,7 @@ def save_model_artifact(model: RandomForestClassifier, feature_names: list[str],
             "feature_count": metrics["feature_count"],
         },
     }
-    meta_path = os.path.join(save_dir, "model_metadata.json")
+    meta_path = os.path.join(save_dir, "RandomForest_metadata.json")
     with open(meta_path, "w", encoding="utf-8") as f:
         json.dump(metadata, f, indent=2)
 

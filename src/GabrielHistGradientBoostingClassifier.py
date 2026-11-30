@@ -48,7 +48,7 @@ CONFIG = {
     "max_depth": 10,             # Maximum depth of each tree (None for unlimited)
     "class_weight": "balanced",
     "use_feature_engineering": True,
-    "save_model_dir": "saved_model_hgb",
+    "save_model_dir": "saved_model",
     "model_filename": "hgb_model.joblib",
     "output_plot_path": "data/hgb_feature_importances.png",
     "top_n_features": 15,

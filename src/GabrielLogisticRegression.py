@@ -45,7 +45,7 @@ CONFIG = {
     "max_iter": 1000,
     "class_weight": "balanced",
     "use_feature_engineering": True,
-    "save_model_dir": "saved_model_LogReg",
+    "save_model_dir": "saved_model",
     "model_filename": "LogReg_model.joblib",
     "output_plot_path": "data/LogReg_feature_importances.png",
     "top_n_features": 15,
@@ -168,7 +168,7 @@ def save_feature_importance_plot(coefs: np.ndarray, abs_importances: np.ndarray,
 
 def save_model_artifact(model: Pipeline, feature_names: list[str], coefs: np.ndarray, abs_importances: np.ndarray, metrics: dict, cfg: dict):
     """Save trained model and training metadata into save_model_dir."""
-    save_dir = cfg.get("save_model_dir", "saved_model_LogReg")
+    save_dir = cfg.get("save_model_dir", "saved_model")
     os.makedirs(save_dir, exist_ok=True)
 
     model_path = os.path.join(save_dir, cfg.get("model_filename", "LogReg_model.joblib"))
