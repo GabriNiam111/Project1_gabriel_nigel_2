@@ -62,6 +62,21 @@
 
 # EDA Summary:
 
+# Docker Development Environment Instructions:
+# The pipeline can be run directly with Python on your host machine or inside a `python:3.13-slim` container for a consistent runtime environment:
+
+# * **Build the image (from the project root):**
+#   ```powershell
+#   docker build -t predictive-maintenance-pipeline .
+
+# run the full sequence of the pipeline in one container:
+# docker run --rm -v "${PWD}:/app" predictive-maintenance-pipeline bash run.sh
+
+# run specific pipeline stages in the container
+# docker run --rm -v "${PWD}:/app" predictive-maintenance-pipeline bash run.sh rf
+
+# Open interactive bash shell for container development
+# docker run --rm -it -v "${PWD}:/app" predictive-maintenance-pipeline bash
 
 # Justification of Engineered features in python files
 # During preprocessing in `src/maindatacleaner.py`, the dataset expands from **12 cleaned columns to 17 engineered features** across 100,000 rows and 50 machines (`group_col="machine_id"`):

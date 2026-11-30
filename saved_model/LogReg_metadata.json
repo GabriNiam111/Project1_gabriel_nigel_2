@@ -41,78 +41,78 @@
   "top_features": [
     {
       "feature": "machine_status",
-      "coefficient": 3.968842837388953,
-      "abs_importance": 3.968842837388953
+      "coefficient": 3.968842837388951,
+      "abs_importance": 3.968842837388951
     },
     {
       "feature": "predicted_remaining_life",
-      "coefficient": -2.8508851248521783,
-      "abs_importance": 2.8508851248521783
+      "coefficient": -2.850885124852177,
+      "abs_importance": 2.850885124852177
     },
     {
       "feature": "downtime_risk",
-      "coefficient": 2.56160560951048,
-      "abs_importance": 2.56160560951048
+      "coefficient": 2.5616056095104693,
+      "abs_importance": 2.5616056095104693
     },
     {
       "feature": "anomaly_flag",
-      "coefficient": 2.5615122613613948,
-      "abs_importance": 2.5615122613613948
+      "coefficient": 2.5615122613613965,
+      "abs_importance": 2.5615122613613965
     },
     {
       "feature": "failure_type_Normal",
-      "coefficient": -1.077986059665833,
-      "abs_importance": 1.077986059665833
+      "coefficient": -1.0779860596658342,
+      "abs_importance": 1.0779860596658342
     },
     {
       "feature": "failure_type_Vibration Issue",
-      "coefficient": 0.6483475561211537,
-      "abs_importance": 0.6483475561211537
+      "coefficient": 0.6483475561211557,
+      "abs_importance": 0.6483475561211557
     },
     {
       "feature": "failure_type_Overheating",
-      "coefficient": 0.5276530637211803,
-      "abs_importance": 0.5276530637211803
+      "coefficient": 0.527653063721181,
+      "abs_importance": 0.527653063721181
     },
     {
       "feature": "failure_type_Pressure Drop",
-      "coefficient": 0.5114012600638164,
-      "abs_importance": 0.5114012600638164
+      "coefficient": 0.5114012600638178,
+      "abs_importance": 0.5114012600638178
     },
     {
       "feature": "failure_type_Electrical Fault",
-      "coefficient": 0.364707748790567,
-      "abs_importance": 0.364707748790567
+      "coefficient": 0.364707748790568,
+      "abs_importance": 0.364707748790568
     },
     {
       "feature": "vib_diff_from_machine_mean",
-      "coefficient": 0.07296400704099974,
-      "abs_importance": 0.07296400704099974
+      "coefficient": 0.07296400704100124,
+      "abs_importance": 0.07296400704100124
     },
     {
       "feature": "pressure",
-      "coefficient": 0.06437771818045793,
-      "abs_importance": 0.06437771818045793
+      "coefficient": 0.0643777181804571,
+      "abs_importance": 0.0643777181804571
     },
     {
       "feature": "temp_pressure_ratio",
-      "coefficient": 0.06254938825504436,
-      "abs_importance": 0.06254938825504436
+      "coefficient": 0.06254938825504426,
+      "abs_importance": 0.06254938825504426
     },
     {
       "feature": "energy_per_vibration",
-      "coefficient": -0.04195682791322533,
-      "abs_importance": 0.04195682791322533
+      "coefficient": -0.0419568279132257,
+      "abs_importance": 0.0419568279132257
     },
     {
       "feature": "vibration",
-      "coefficient": -0.03703010783802992,
-      "abs_importance": 0.03703010783802992
+      "coefficient": -0.03703010783803068,
+      "abs_importance": 0.03703010783803068
     },
     {
       "feature": "humidity",
-      "coefficient": -0.03685985266005682,
-      "abs_importance": 0.03685985266005682
+      "coefficient": -0.03685985266005679,
+      "abs_importance": 0.03685985266005679
     }
   ]
 }
