@@ -1,6 +1,6 @@
 # Group Members section:
 # Group Name: Fast Forward
-# Project: 'EGT309_T2_Fast Forward'
+# Project: 'Gabriel & Nigel's Machine Predictive Maintenanace Pipeline'
 # Members: Gabriel Niam, Nigel Sim
 
 # File Ownership/ Contribution
