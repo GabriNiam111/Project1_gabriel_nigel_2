@@ -1,6 +1,6 @@
 # Group Members section:
 # Group Name: Fast Forward
-# Project: ''
+# Project: 'EGT309_T2_Fast Forward'
 # Members: Gabriel Niam, Nigel Sim
 
 # File Ownership/ Contribution
