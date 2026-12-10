@@ -9,9 +9,11 @@
 # `src/GabrielRandomForest.py` — Random Forest training, evaluation, feature importance plotting, and `saved_model/` artifact export
 # `src/GabrielHistGradientBoostingClassifier.py` — Histogram Gradient Boosting training, evaluation, permutation importance, and `saved_model/` artifact export
 # `src/GabrielLogisticRegression.py` — `StandardScaler` + `LogisticRegression` pipeline training, evaluation, and `saved_model/` artifact export
+# src/saved_model_io.py - the docker pipeline code
 
 # Nigel Sim:
 # 'eda.ipynb' - Exploratory data analysis of sensor readings, missing values, distributions, and target class balance
+# `src/main.py` - end-to-end ML pipeline orchestration code driven by YAML configuration
 
 # How to run run.sh pipeline
 # 1. Install dependencies from `Requirements.txt`:
@@ -80,6 +82,9 @@
 
 # Open interactive bash shell for container development
 # docker run --rm -it -v "${PWD}:/app" predictive-maintenance-pipeline bash
+
+# ML Pipeline(main.py)
+# End-to-end ML pipeline (MLPipeline) which loads a YAML configuration file and runs SQLite data ingestion (DataLoader), cleaning/feature engineering (Preprocessor), model training/tuning (ModelTrainer), evaluation, and model serialization.
 
 # Justification of Engineered features in python files
 # During preprocessing in `src/maindatacleaner.py`, the dataset expands from **12 cleaned columns to 17 engineered features** across 100,000 rows and 50 machines (`group_col="machine_id"`):
