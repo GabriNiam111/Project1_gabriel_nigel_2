@@ -17,8 +17,9 @@
 
 # How to run run.sh pipeline
 # 1. Install dependencies from `Requirements.txt`:
-#   ```powershell
-#   pip install -r Requirements.txt
+#   powershell
+#   pip install -r Requirements.txt 
+#   
 # bash run.sh          # Runs full pipeline (default: all)
 # bash run.sh clean    # Data cleaning and feature engineering only
 # bash run.sh rf       # Random Forest model only
@@ -65,14 +66,14 @@
 # EDA Summary:
 # temperature has 14.0% missing values (14,000 rows) and vibration has 6.7% negative values (6,703 rows, down to -106.98) that pull its mean (43.32) below its median (48.64), which need to be cleaned, even tho the dataset has zero duplicates
 # humidity (30.0–80.0), pressure (1.0–5.0), and energy_consumption (0.50–5.00), have no nulls or obvious out-of-range values, alongside operational/risk columns (machine_status, anomaly_flag, predicted_remaining_life, failure_type, downtime_risk).
-# maintenance_required is 80.3% — roughly a 4:1 skew — so accuracy alone won't tell the full story and class-imbalance handling is warranted.
+# maintenance_required = 1 is ~19.7% (80.3% is 0) — roughly a 4:1 skew — so accuracy alone won't tell the full story and class-imbalance handling is warranted.
 
 # Docker Development Environment Instructions:
 # The pipeline can be run directly with Python on your host machine or inside a `python:3.13-slim` container for a consistent runtime environment:
 
 # * **Build the image (from the project root):**
 #   ```powershell
-#   docker build -t predictive-maintenance-pipeline .
+#   docker build -t predictive-maintenance-pipeline . ```
 
 # run the full sequence of the pipeline in one container:
 # docker run --rm -v "${PWD}:/app" predictive-maintenance-pipeline bash run.sh
@@ -90,7 +91,7 @@
 # During preprocessing in `src/maindatacleaner.py`, the dataset expands from **12 cleaned columns to 17 engineered features** across 100,000 rows and 50 machines (`group_col="machine_id"`):
 # * **Per-Machine Contextual & Rolling Aggregations:** Grouping readings by `machine_id` anchors each sensor observation against that specific machine's baseline behavior and recent operating trajectory. Because 50 distinct machines can operate under different normal load profiles, relative deviations and rolling trends help separate normal unit-level variance from genuine mechanical degradation.
 # * **Domain & Sensor Interaction Features:** Combining related physical readings captures compounded stress states (such as simultaneous thermal and mechanical load spikes) that single raw sensor columns miss in isolation.
-# * **Categorical Encoding & Numeric Sanitization:** Low-cardinality categorical attributes are one-hot encoded and infinite/missing values are sanitized prior to model fitting so both tree ensembles and scaled linear estimators receive consistent, leak-free numeric matrices.
+# * **String Cleanup & Data Normalisation:** this portion comes from maindatacleaner.py & it Converts and sorts timestamps (`timestamp`) when present (dropping them unless `keep_timestamp` is enabled), normalizes `failure_type` text values (mapping blanks/null-like strings to `"Unknown"`), clips or takes absolute values on configured numeric columns (`abs_columns`, `bounds`), imputes missing values, and drops non-numeric columns (`timestamp`, `failure_type`) before model fitting.
 
 # Why I picked Random Forest model, HistGradientBoosting model & Logistic Regression model and why some parts of the models were tuned
 # 1. **Random Forest (`RandomForestClassifier`):** Selected as an ensemble bagging baseline capable of capturing non-linear sensor thresholds and multi-feature interactions without requiring feature scaling (`n_estimators=150`, `max_depth=12`).
@@ -107,3 +108,6 @@
 # * **Precision:** Measures the proportion of predicted maintenance alerts that truly require intervention, keeping false-alarm dispatch overhead manageable.
 # * **F1-Score:** Combines precision and recall into a single harmonic mean, serving as the primary model-comparison metric under class imbalance.
 # * **ROC-AUC:** Evaluates class separation across all probability thresholds independently of a fixed `0.5` cutoff, supporting threshold tuning based on maintenance team capacity.
+
+# Additional coding files:
+# `src/data_loader.py`, `src/preprocessor.py`, `src/model_trainer.py`, and `src/MLPipelineConfig` — YAML-driven pipeline adapters and configuration
