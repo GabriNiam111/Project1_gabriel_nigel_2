@@ -1,0 +1,16 @@
+data:
+  csv_path: ../data/ProjectData/proj_machine_readings.csv
+
+preprocessing:
+  target_column: maintenance_required
+  engineer_features: true
+  test_size: 0.2
+  random_state: 42
+
+models:
+  random_forest: {}
+  logistic_regression: {}
+  hist_gradient_boosting: {}
+
+output:
+  model_path: saved_model/best_model.pkl
