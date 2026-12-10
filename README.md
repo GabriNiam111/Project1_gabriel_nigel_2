@@ -19,7 +19,6 @@
 # 1. Install dependencies from `Requirements.txt`:
 #   powershell
 #   pip install -r Requirements.txt 
-#   
 # bash run.sh          # Runs full pipeline (default: all)
 # bash run.sh clean    # Data cleaning and feature engineering only
 # bash run.sh rf       # Random Forest model only
