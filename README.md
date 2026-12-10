@@ -14,6 +14,8 @@
 # Nigel Sim:
 # 'eda.ipynb' - Exploratory data analysis of sensor readings, missing values, distributions, and target class balance
 # `src/main.py` - end-to-end ML pipeline orchestration code driven by YAML configuration
+# `src/evaluator.py` - Class-based model evaluation module computing classification metrics and selecting the best performer
+
 
 # How to run run.sh pipeline
 # 1. Install dependencies from `Requirements.txt`:
