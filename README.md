@@ -11,6 +11,9 @@
 # `src/GabrielLogisticRegression.py` — `StandardScaler` + `LogisticRegression` pipeline training, evaluation, and `saved_model/` artifact export
 # src/saved_model_io.py - the docker pipeline code
 
+# Additional coding files(gabriel):
+# `src/data_loader.py`, `src/preprocessor.py`, `src/model_trainer.py`, and `src/MLPipelineConfig` — YAML-driven pipeline adapters and configuration
+
 # Nigel Sim:
 # 'eda.ipynb' - Exploratory data analysis of sensor readings, missing values, distributions, and target class balance
 # `src/main.py` - end-to-end ML pipeline orchestration code driven by YAML configuration
@@ -109,6 +112,3 @@
 # * **Precision:** Measures the proportion of predicted maintenance alerts that truly require intervention, keeping false-alarm dispatch overhead manageable.
 # * **F1-Score:** Combines precision and recall into a single harmonic mean, serving as the primary model-comparison metric under class imbalance.
 # * **ROC-AUC:** Evaluates class separation across all probability thresholds independently of a fixed `0.5` cutoff, supporting threshold tuning based on maintenance team capacity.
-
-# Additional coding files:
-# `src/data_loader.py`, `src/preprocessor.py`, `src/model_trainer.py`, and `src/MLPipelineConfig` — YAML-driven pipeline adapters and configuration
